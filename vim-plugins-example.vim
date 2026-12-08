@@ -11,16 +11,22 @@ let g:netrw_liststyle=3
 let g:netrw_keepdir=0
 let g:netrw_winsize=20
 let g:netrw_banner=0
+let g:netrw_altfile=1
+let g:netrw_browse_split=0
 
 
 " local envs
+"
 " INFO: core-utils provided by https://github.com/microsoft/coreutils
 " see: https://learn.microsoft.com/en-us/windows/core-utils/overview
-"let $PATH = g:my_toolbox."/scripts;".$PATH    " Got env of my scripts
-"if exists('&pythonthreehome') | let &pythonthreehome=expand("$HOME/.conda/envs/py38") | let $PATH = &pythonthreehome.";".&pythonthreehome."/Scripts;".$PATH | endif
+"
+" Lsp: clangd (path/to/clangd/bin)
+" Clangd is a language server, see: https://github.com/clangd/clangd/releases
+"let $PATH = g:my_toolbox.'/tools/clangd-windows-23.1.0/bin;'.$PATH
+"if exists('&pythonthreehome') | let &pythonthreehome=expand("$HOME/.conda/envs/py38") | endif
 
 " 查词典
-nnoremap <leader>di  :!start https://www.bing.com/dict/search?q=<cword>&FORM=BDVSP6&cc=cn<CR>
+nnoremap <leader>di  :!start https://www.bing.com/dict/search?q=<cword><CR>
 " 有时候内置的gx不好使，比如路径使用了path/to/file而不是path\to\file或path\\to\\file时候
 vnoremap <leader>gx "vy:execute '!start' @v<CR>
 " 有点用。但是好像完全可以: 在源窗口yank文本到register之后，直接用paste粘贴。后者思路通用且简单(按键多)。
@@ -29,6 +35,8 @@ tnoremap <C-L>r <Cmd>normal! gv"vy<CR><Cmd>call term_sendkeys('', getreg(v:regis
 nnoremap <leader>S :!start<space><space>
 " Show syntax/hightlight group
 nnoremap <leader>hi :echomsg "hi<" . synIDattr(synID(line("."),col("."),1),"name") . "> trans<" . synIDattr(synID(line("."),col("."),0),"name") . "> lo<" . synIDattr(synIDtrans(synID(line("."),col("."),1)),"name") . ">"<CR>
+" DiffOrig
+"command DiffOrig vert new | set bt=nofile | r ++edit # | 0d_ | diffthis | wincmd p | diffthis
 
 " }}}
 
@@ -239,10 +247,9 @@ endif
 set termguicolors
 " fixing: Highlight groups's performance is different in termguicolor for some groups. :h xterm-true-color
 let &t_8u="\<Esc>[58:2::%lu:%lu:%lum"
-"colo codedark
 "colo quietlight    " green less, cold *
-set background=light
-colo codelight
+"colo codelight
+colo codedark
 
 " }}}
 
@@ -375,15 +382,11 @@ finish
 
 
 
---- -------------
-title: vim notes
---- -------------
+--- ----------------------
+title: vim practice notes
+--- ----------------------
 
-# Notes
-
-vim notes.
-
-## Practice and Tips
+## Tips
 
 0. jk                          : Escape from Insert Mode
 1. <leader>w                   : 敲CTRL-W太费指头, mapping for wincmd is nice. 例如敲 <leader>wL 就能 Move window right
@@ -403,7 +406,7 @@ vim notes.
 15. :edit <C-R><C-F>           : 编辑或新建文件；文件fullpath可以来自<C-R><C-F>（光标下textobject）给出的文件路径；<C-R><C-F>也可以获取netrw中光标下路径
 16. gf 或 gF                   : go to file under the cursor (file name is checked with &isfname option)
 17. :Red ol 或 :Recent         : Red重定向Command输出到窗口；组合Red ol列出recent files之后进一步搜索目标文件，敲入gf就可以打开；
-18. <leader>gb                 : 根据光标下<cWORD>(通常是ls命令列出的buffer number)显示buffer到当前window；
+18. <leader>gb                 : 根据光标下 <cWORD>（使用 `<leader>L` 列出的已打开 buffer 列表）切换 buffer 到当前window；
 19. <Tab>f                     : to get a completation of file name under Insert Mode
 20. g; 或 g,                   : jump to [count] older/newer position in change 1ist, which is different of CTRL-O/CTRL-i.
 21. :marks                     : show all marks. Jumping with marks ('A and 'a; uppercase marks are valid between files; lowercase marks are valid within one file)
@@ -414,16 +417,17 @@ vim notes.
 26. <C-E>                      : under Insert Mode, eval expr in register (@") and put result at cursor position
 27. gv"vy                      : yank previous selection (previous area in Visual Mode) with register v.
 28. :r !tree %:h               : 引用命令输出；外部命令tree输出当前文件所在目录下子目录（树形结构）
-29. :e %:p 或 :edit %:p        : type <tab> key to expand `%:p` to a full path
-30. :g或:global                : 对于满足pattern的行执行命令cmd，`:g/{pattern}/{cmd}`
-31. <leader>di                 : 查字典 nnoremap <leader>di  :!start https://www.bing.com/dict/search?q=<cword>&FORM=BDVSP6&cc=cn<CR>
-32. M/H/L                      : 快速移动光标到窗口所显示内容的中部/头部/底部
-33. <leader>x或:Rexplore       : 回到Explore目录netrw窗口或从Explore目录netrw窗口离开
-34. <leader>X或直接敲:Lexplore : 左侧展示Explore窗口；窗口(netrw)内敲I隐藏banner,小i变换显示方式,小r是排序,小o新窗口打开文件,大O是Obtain远端文件,回车也是打开文件。
-35. MOVE MOVE                  : 使用hijk或count +E/e/B/b移动光标靠近目标text object
+29. :g或:global                : 对于满足pattern的行执行命令cmd，`:g/{pattern}/{cmd}`
+30. <leader>df                 : 反转当前窗口的差异对比状态，即切换  :diffthis / :diffoff
+31. M/H/L                      : 快速移动光标到窗口所显示内容的中部/头部/底部
+32. <leader>e或e %:p:h         : 浏览当前文件所在目录。tip: 敲击命令 :e %:p 之后敲 <tab> 键可以自动扩展 %:p 到完整目录
+33. <leader>r或:Rexplore       : 回到目录Explore窗口或从netrw的Explore窗口返回
+34. <leader>l或直接敲:Lexplore : Toggle左侧Explore窗口；窗口(netrw)内敲I隐藏banner,小i变换显示方式,小r是排序,小o新窗口打开文件,大O是Obtain远端文件,回车也是打开文件。
+35. MOVE MOVE                  : 使用 hijk 或 count +p（空行隔开的段落）或 w（单词）以及 E/e/B/b 移动光标靠近目标 Text Object
 36. MOVE FAST  : f/F/t/T +目标字符或附近的容易字符快速到达目标或附近，然后hijk移动到目标；如果有重复字符导致f/F/t/T还没有靠近目标，则使用;/,重复上一次f/F/t/T以快速靠近目标。
 37. y.         : yank full path of file in current buffer, and full path of file under the cursor in netrw window
-38. za         : 常规模式下敲zi键来开关光标行所在行的折叠（注：zR 展开所有折叠，zM 关闭所有折叠）
+38. <leader>yl : yank file relative path with line number of cursor
+39. za         : 常规模式下敲zi键来开关光标行所在行的折叠（注：zR 展开所有折叠，zM 关闭所有折叠）
 
 
 Regexp in vim: Vim 有自己独特的正则语法风格，既不是 POSIX，也不是 PCRE。但它支持两种正则模式:
@@ -436,13 +440,15 @@ Regexp in vim: Vim 有自己独特的正则语法风格，既不是 POSIX，也�
 
 ## Nice Plugins
 
-1. [fzf](https://github.com/junegunn/fzf), a general-purpose command line fuzzy finder.
+
+**Fuzzy Find toolkit**
 
  - Plug 'junegunn/fzf'
  - Plug 'junegunn/fzf.vim'
 
-Settings for fzf:
-```vimscript
+Settings of [fzf](https://github.com/junegunn/fzf)
+
+```vim
 if isdirectory(PackHome().'/fzf')
   let g:fzf_command_prefix = 'Fz'
   command! -bang FzDiffs call fzf#vim#files(ProjectDir(), {'sink': 'diffsplit'}, <bang>0)
@@ -467,9 +473,12 @@ endif
 ```
 
 FZF Tips:
-- Can I copy selections from fzf.vim window to quickfix window? Yes, type <tab> to select targets and the press <enter>
 
-2. Jumping with tags
+* Can I copy selections from fzf.vim window to quickfix window?
+Yes, type <tab> to select targets and the press <enter>
+
+
+**Jumping with Tags**
 
 Tags are entities that appear in "tags" files. And "tags" file should be generated by tagging system.
 The following plugins integrated the tagging system of "gtags" or "cscope" can be easy to use the system.
@@ -477,9 +486,9 @@ The following plugins integrated the tagging system of "gtags" or "cscope" can b
  - Plug 'ludovicchabant/vim-gutentags'
  - Plug 'skywind3000/gutentags_plus'
 
-And settings as following:
+Settings of plugins are as following:
 
-```vimscript
+```vim
 if isdirectory(PackHome().'/vim-gutentags')
   let g:gutentags_project_root = g:this_project.markers
   let g:gutentags_add_default_project_roots = 0
@@ -502,23 +511,15 @@ if isdirectory(PackHome().'/vim-gutentags')
 endif
 ```
 
-3. AI plugin
-
-How can I talk with AI via cmdline?
-
-  - [vim9-ollama](https://github.com/greeschenko/vim9-ollama)
-  - [vim-ai](https://github.com/madox2/vim-ai)
-
 
 ## Trouble shooting
 
 1. Which one is making vim slow?
 
-- startup slowly? Trace the log with `vim --startuptime vim-startup.log`
+Startup slowly? Trace the log with `vim --startuptime vim-startup.log`
+For specific slow action, trace with:
 
-- a specific slow action, trace with:
-
-  ```vimscript
+  ```vim
   :profile start profile.log
   :profile func *
   :profile file *
@@ -526,33 +527,39 @@ How can I talk with AI via cmdline?
   :profile pause
   :noautocmd qall!
   ```
-> See, [vimscript debugging](https://stackoverflow.com/questions/12213597/how-to-see-which-plugins-are-making-vim-slow)
+Ref:
+  * [vimscript debugging](https://stackoverflow.com/questions/12213597/how-to-see-which-plugins-are-making-vim-slow)
 
-2. Performance of a function calling? Easy performance testing with reltime() of vimscript
 
-    ```vimscript
-    CD
-    let g:time_start = reltime()
-    call Tst_BarMethod()
-    echomsg "Elapsed time: " reltimefloat(reltime(g:time_start)) "seconds."
-    ```
+2. Performance of a function calling?
+
+Easy performance testing with reltime() of vimscript
+
+```vim
+CD
+let g:time_start = reltime()
+call Tst_BarMethod()
+echomsg "Elapsed time: " reltimefloat(reltime(g:time_start)) "seconds."
+```
 
 
 3. a lot red block _ (underscore) in my markdown document. **Turn off
 
- highlighting *_* for the underscore in vim** Refs.:
-  - [markdownError](https://stackoverflow.com/questions/19137601/turn-off-highlighting-a-certain-pattern-in-vim)
-  - [red block](https://github.com/tpope/vim-markdown/pull/40)
+highlighting *_* for the underscore in vim** Refs.:
+- [markdownError](https://stackoverflow.com/questions/19137601/turn-off-highlighting-a-certain-pattern-in-vim)
+- [red block](https://github.com/tpope/vim-markdown/pull/40)
 
-4. Quickly output diagram with plantuml.jar? add custom command:
+4. Quickly output diagram with plantuml.jar?
 
-    ```vimscript
-    command! -range Puml exec 'normal! gv"vy' | bo new | setl bt=nofile bh=wipe nobl noswf nu | exec 'normal! "vP' |
+add custom command:
+
+```vim
+command! -range Puml exec 'normal! gv"vy' | bo new | setl bt=nofile bh=wipe nobl nowrap nospell nolist nu | exec 'normal! "vP' |
           \ exec '%!java -jar '.'/../tools.libs.scripts/tools/plantuml.jar -v -tsvg -pipe > #<-diagram.svg'
-    ```
+```
 
 5. How can I print git status of all repos? Traversal of the current directory:
-    ```vimscript
+    ```vim
     cd /path/to/root/dir
     let subitems = readdir('./')
     for item in subitems
@@ -563,102 +570,81 @@ How can I talk with AI via cmdline?
         endif
     endfor
     ```
-6. Can vim give me spelling suggestions under Insert Mode?
 
-`<tab>s` is a mapping of <CTRL-X>s, see help doc.
-help i_CTRL-X_s
+6. spell: Misspellings
 
-7. spell: Misspellings
+* Navigate between spelling mistakes with ]s and [s in Normal Mode.
+* To fix a misspelling, put your cursor over the word and type z= to see a list of suggested replacements
 
-  - Navigate between spelling mistakes with ]s and [s in Normal Mode.
-  - To fix a misspelling, put your cursor over the word and type z= to see a list of suggested replacements
+Select the First Suggestion
+You may as well try `1z=` to select the first suggestion.
 
-  > Select the First Suggestion
-  > You may as well try `1z=` to select the first suggestion.
+How to repeat fixes? By repeating "z="?
+If you made a good fix with z=, you can repeat that replacement for all matches of the replaced word in the
+current window: `:spellrepall` or `:spellr`
 
-  > How to repeat fixes? By repeating "z="?
-  > If you made a good fix with z=, you can repeat that replacement for all matches of the replaced word in the
-  > current window: `:spellrepall` or `:spellr`
+* Teach Vim Words it Doesn’t Know! Put cursor over the word and type zg.
 
-  - Teach Vim Words it Doesn’t Know! Put cursor over the word and type zg.
+To undo this action use zw, which comments out the line in the dictionary file. You can
+also remove the entry by hand from the spell file (defined by :set spf?). Good practice:
 
-  > To undo this action use zw, which comments out the line in the dictionary file. You can
-  > also remove the entry by hand from the spell file (defined by :set spf?).
+```vim
+if &spell
+  let &spf = 'path/to/spell.'.&encoding.'.add'
+  " Easy to open the word list file
+  nnoremap <leader>vz :exec 'vs' &spf<CR>
+endif
+```
 
-  " Good practice:
-  if &spell
-    let &spf = 'path/to/spell.'.&encoding.'.add'
-    " Easy to open the word list file
-    nnoremap <leader>vz :exec 'vs' &spf<CR>
-  endif
-
-8. Quickfix: Using `:cdo` to execute command on every item in quickfix list.
+7. Quickfix: Using `:cdo` to execute command on every item in quickfix list.
 
 `:cdo s/{pattern}/{replacement} | update` for replacing and saving.
 
-9. Jump with CTRL-o/CTRL-i, which is based on jumplist (see :jumps).
+8. Jump with CTRL-o/CTRL-i, which is based on jumplist (see :jumps).
 
 `CTRL-o` jump to an older position, and `CTRL-i`(or <tab>) brings you to a newer position. The mnemonic
 would be O = OUT, I = IN => Ctrl-O brings you out, Ctrl-I brings you in. If every jump likes going through
 a door, that is. NOTE: set jumpoptions+=stack to use stack-based jumps is better than classic one.
 
-10. Why does vim expand wildcards? I want disable it!
+9. Why does vim expand wildcards? I want disable it!
 
 Example, searching content of "%lu", use `:Grep %lu ./` instead of `:Grep %lu`
 
-11. How can I insert invisible keys into the MACRO key sequence?
+10. How can I insert invisible keys into the MACRO key sequence?
 
 Press CTRL-V and then press invisible keys to input.
+Try press: CTRL-V and Enter
+You would get  of <CR>, and it is a \r in C string.
 
-```
-CTRL-@ ==>^@==><LF>(new line?)==>(LF?CR?)==>'\n
-```
+11. How can I switch header file and cpp implementation file quickly?
 
-12. How can I switch header file and cpp implementation file quickly?
-
-Example:
-```
+```vim
 :e %<.cpp
 :e %<.h
 :e %:r.h
 :e %:r.cpp
 ```
 
->
-> special modifiers
->
->  % 当前完整的文件名
->  %:h 文件名的头部，即文件目录.例如../path/test.c就会为../path
->  %:t 文件名的尾部.例如../path/test.c就会为test.c
->  %:r 无扩展名的文件名.例如../path/test就会成为test
->  %:e 扩展名
+**special modifiers**
+for example:
+:e %:p:h
 
-13. How can I open a recently used file?
+- % 当前完整的文件名
+- %:h 文件名的头部，即文件目录.例如../path/test.c就会为../path
+- %:t 文件名的尾部.例如../path/test.c就会为test.c
+- %:r 无扩展名的文件名.例如../path/test就会成为test
+- %:e 扩展名
 
-`:Red ol` and navigate to target file in the list, then type `gf` to open it! And an alternative way is
-`:browse ol`, which can list and allows to make a choice in the list file.
+12. 为什么 job_start 通过回调函数输出7万行到buffer需要53s？同样的脚本回调处理逻辑，为什么nvim输出7万行到buffer不足1s！
 
-14. What's the good practice browsing folder and files of my project?
-
-netrw: netrw重新打开是否可以保持上次打开时候导航到的folder？
-不能，但可以使用书签功能。netrw中敲击mb给当前folder设置书签b；下次打开netrw后按gb即可跳转到书签目录。
-
->**Navigation** (https://vonheikemen.github.io/devlog/tools/using-netrw-vim-builtin-file-explorer/)
-> If we want to move between directories and files these are the keymaps we need to know:
->
->  1. Enter: Opens a directory or a file.
->  2. -: Go up to the parent directory.
->  3. u: Go back to the previous directory in the history.
->  4. gb: Jump to the most recent directory saved on the "Bookmarks". To create a bookmark we use mb.
->
-> Let's recap. If we want to "go down a directory" we use Enter. To "go up" we use -. To go back, u.
-> And if we want to "jump" quickly to a directory of our choosing we should first add it to the bookmarks (using mb) and then we can use gb to go there.
->
-
-15. 为什么GitLog命令通过jobstart输出7万行到buffer(通过setbufline函数)需要53s？同样的脚本回调处理逻辑，为什么nvim输出7万行到buffer不足1s！
+```vim
+call QuickfixJob('Tsting', 'git --no-pager log -L1,'.line('$').':'.expand('%:p:.'))
+```
 
 实验和比对实现代码，根本原因是vim的channel是按行调用回调函数，nvim的channel是遇到eof或临时缓存满时调用一次回调函数。所以，实验发现同样的业务逻辑和回调数据量，vim中的回调的被调用了7万次，而nvim中被回调7次。
+```txt
 vim repo: src\channel.c (2707)
 static void invoke_one_time_callback( channel_T   *channel, cbq_T          *cbhead, cbq_T             *item, typval_T    *argv)
 nvim repo: src\nvim\channel.c (730)
 void channel_reader_callbacks(Channel *chan, CallbackReader *reader)
+```

@@ -18,12 +18,14 @@ if %errorlevel% neq 0 (
 
 REM Local Environment Variables and Path of my tools/scripts
 set EDITOR=vim
+:: Using parent folder of this script
+::set MY_TOOLBOX=%~dp0
 set MY_TOOLBOX=%HOME%\path\to\__REPOS__\tools.libs.scripts
 if exist "%MY_TOOLBOX%" (
   set "PATH=%MY_TOOLBOX%\scripts;%MY_TOOLBOX%\tools;%PATH%"
 )
-if exist "C:\ProgramFiles\llvm\clang+llvm-20.1.4-x86_64-pc-windows-msvc\bin" (
-  set "PATH=C:\ProgramFiles\llvm\clang+llvm-20.1.4-x86_64-pc-windows-msvc\bin;%PATH%"
+if exist "C:\ProgramFiles\clang+llvm-20.1.6-x86_64-pc-windows-msvc\bin" (
+  set "PATH=C:\ProgramFiles\clang+llvm-20.1.6-x86_64-pc-windows-msvc\bin;%PATH%"
 )
 if exist "C:\Program Files\Oracle\VirtualBox" (
   set "PATH=C:\Program Files\Oracle\VirtualBox;%PATH%"
@@ -38,18 +40,18 @@ if .%errorlevel%==.1 (
   )
 )
 
-::Run PxProxy
-if exist "C:\Program Files\px\px.exe" (
-  where curl >nul 2>&1
-  if not errorlevel 1 (
-    echo. | curl -vf telnet://127.0.0.1:3128 2>&1
-    if errorlevel 1 (
-      start cmd.exe /k "C:\Program Files\px\px.exe"
-    )
-  )
-)
-set HTTP_PROXY=http://127.0.0.1:3128
-set HTTPS_PROXY=http://127.0.0.1:3128
+::::Run PxProxy
+::if exist "C:\Program Files\px\px.exe" (
+::  where curl >nul 2>&1
+::  if not errorlevel 1 (
+::    echo. | curl -vf telnet://127.0.0.1:3128 2>&1
+::    if errorlevel 1 (
+::      start cmd.exe /k "C:\Program Files\px\px.exe"
+::    )
+::  )
+::)
+::set HTTP_PROXY=http://127.0.0.1:3128
+::set HTTPS_PROXY=http://127.0.0.1:3128
 
 
 REM MACROs for command alias

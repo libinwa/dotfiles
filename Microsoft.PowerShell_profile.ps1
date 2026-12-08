@@ -29,12 +29,14 @@ $PSDefaultParameterValues = @{
 #
 # Local Environment Variables and Path of my tools/scripts
 $env:EDITOR = "vim"
+# 环境变量 $PSScriptRoot 是当前脚本的父目录, See: https://learn.microsoft.com/zh-cn/powershell/module/microsoft.powershell.core/about/about_automatic_variables?view=powershell-7.6
+#$myToolbox=$PSScriptRoot
 $myToolbox= "$env:HOME\path\to\__REPOS__\tools.libs.scripts"
 if (Test-Path -Path $myToolbox) {
   $env:PATH = "$myToolbox\scripts;$myToolbox\tools;" + $env:PATH
 }
 
-$targetDir = "C:\\ProgramFiles\\llvm\\clang+llvm-20.1.4-x86_64-pc-windows-msvc\\bin"
+$targetDir = "C:\\ProgramFiles\\clang+llvm-20.1.6-x86_64-pc-windows-msvc\\bin"
 if (Test-Path -Path $targetDir) {
   $env:PATH = "$targetDir;" + $env:PATH
 }
@@ -44,34 +46,34 @@ if (Test-Path -Path "C:\\Program Files\\Oracle\\VirtualBox") {
 }
 
 
-#
-# Load MSVC environment
+##
+## Load MSVC environment
 #$targetDir = "C:\Program Files\Microsoft Visual Studio\2022\Community"
 #if (Test-Path -Path $targetDir) {
 #  Import-Module "$targetDir\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
 #  Enter-VsDevShell -VsInstallPath "$targetDir" -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64"
 #}
 
-#
-# Run PxProxy
-Write-Host "Setting HTTP(S)_PROXY environment to use local PX proxy listing on http://127.0.0.1:3128"
-$env:https_proxy = "http://127.0.0.1:3128"
-$env:http_proxy = "http://127.0.0.1:3128"
-Get-ChildItem env:http* -ErrorAction Ignore
-Get-ChildItem env:no_proxy -ErrorAction Ignore
-# Check whether some process is answering on the PX port
-$pxAccessible=(Test-NetConnection -ComputerName 127.0.0.1 -Port 3128).TcpTestSucceeded
-Write-Host "TCP port 3128 answering=$pxAccessible"
-if (!$pxAccessible)
-{
-  Write-Host "Starting PX with path C:\Program Files\PX\PX.EXE and arguments -ArgumentList "--foreground=1", "--log=4""
-  Start-Process -FilePath "C:\Program Files\PX\PX.EXE" -WindowStyle 2 -ArgumentList "--foreground=1", "--log=4"
-  Start-Sleep -Seconds 2
-}
-else
-{
-  Write-Host -ForegroundColor green "PX is already running"
-}
+##
+## Run PxProxy
+#Write-Host "Setting HTTP(S)_PROXY environment to use local PX proxy listing on http://127.0.0.1:3128"
+#$env:https_proxy = "http://127.0.0.1:3128"
+#$env:http_proxy = "http://127.0.0.1:3128"
+#Get-ChildItem env:http* -ErrorAction Ignore
+#Get-ChildItem env:no_proxy -ErrorAction Ignore
+## Check whether some process is answering on the PX port
+#$pxAccessible=(Test-NetConnection -ComputerName 127.0.0.1 -Port 3128).TcpTestSucceeded
+#Write-Host "TCP port 3128 answering=$pxAccessible"
+#if (!$pxAccessible)
+#{
+#  Write-Host "Starting PX with path C:\Program Files\PX\PX.EXE and arguments -ArgumentList "--foreground=1", "--log=4""
+#  Start-Process -FilePath "C:\Program Files\PX\PX.EXE" -WindowStyle 2 -ArgumentList "--foreground=1", "--log=4"
+#  Start-Sleep -Seconds 2
+#}
+#else
+#{
+#  Write-Host -ForegroundColor green "PX is already running"
+#}
 
 
 #
