@@ -29,18 +29,11 @@ $PSDefaultParameterValues = @{
 #
 # Local Environment Variables and Path of my tools/scripts
 $env:EDITOR = "vim"
-# 环境变量 $PSScriptRoot 是当前脚本的父目录, See: https://learn.microsoft.com/zh-cn/powershell/module/microsoft.powershell.core/about/about_automatic_variables?view=powershell-7.6
-#$myToolbox=$PSScriptRoot
-$myToolbox= "$env:HOME\path\to\__REPOS__\tools.libs.scripts"
-if (Test-Path -Path $myToolbox) {
-  $env:PATH = "$myToolbox\scripts;$myToolbox\tools;" + $env:PATH
-}
 
-$targetDir = "C:\\ProgramFiles\\clang+llvm-20.1.6-x86_64-pc-windows-msvc\\bin"
-if (Test-Path -Path $targetDir) {
-  $env:PATH = "$targetDir;" + $env:PATH
-}
-
+# Using the directory of this script
+# see: https://learn.microsoft.com/zh-cn/powershell/module/microsoft.powershell.core/about/about_automatic_variables?view=powershell-7.6
+$myToolbox=$PSScriptRoot
+$env:PATH = "$myToolbox\scripts;$myToolbox\tools;" + $env:PATH
 if (Test-Path -Path "C:\\Program Files\\Oracle\\VirtualBox") {
   $env:PATH = "C:\\Program Files\\Oracle\\VirtualBox;" + $env:PATH
 }

@@ -22,7 +22,7 @@ let g:netrw_browse_split=0
 "
 " Lsp: clangd (path/to/clangd/bin)
 " Clangd is a language server, see: https://github.com/clangd/clangd/releases
-"let $PATH = g:my_toolbox.'/tools/clangd-windows-23.1.0/bin;'.$PATH
+let $PATH = g:my_toolbox.'/tools/clangd-windows-23.1.0/bin;'.$PATH
 "if exists('&pythonthreehome') | let &pythonthreehome=expand("$HOME/.conda/envs/py38") | endif
 
 " 查词典
@@ -103,7 +103,7 @@ endif
 
 " Config of neovim -------------------------------------------------------- {{{
 if has('nvim') && !exists('g:vscode')
-  let g:python3_host_prog = expand("$HOME/.conda/envs/py310/python.exe")
+  let g:python3_host_prog = expand("$HOME/.conda/envs/py38/python.exe")
   unsilent echomsg 'Config of nvim'
 
 lua << EOF
@@ -219,9 +219,14 @@ endif
 
 " Let junegunn/vim-plug handle plugins ------------------------------------ {{{
 
-" Check and download junegunn/vim-plug
+" Check junegunn/vim-plug
 if !filereadable(PackHome().'/plug.vim')
+
+  finish
+
+  " Run following command to download it
   exec '!curl -vLs -o '.PackHome().'/plug.vim' 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+
 else
   exec 'source '.PackHome().'/plug.vim'
   call plug#begin(PackHome())
@@ -368,10 +373,6 @@ endif
 
 
 " Finish: ----------------------------------------------------------------- {{{
-
-if filereadable(ProjectDir().'/.vimrc.local')
-  exec 'source '.ProjectDir().'/.vimrc.local'
-endif
 
 finish
 
@@ -555,7 +556,7 @@ add custom command:
 
 ```vim
 command! -range Puml exec 'normal! gv"vy' | bo new | setl bt=nofile bh=wipe nobl nowrap nospell nolist nu | exec 'normal! "vP' |
-          \ exec '%!java -jar '.'/../tools.libs.scripts/tools/plantuml.jar -v -tsvg -pipe > #<-diagram.svg'
+          \ exec '%!java -jar '.'/path/to/tools/plantuml.jar -v -tsvg -pipe > #<-diagram.svg'
 ```
 
 5. How can I print git status of all repos? Traversal of the current directory:

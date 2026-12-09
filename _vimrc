@@ -1,9 +1,9 @@
 "/*********************************************************************
 "- File name:  _vimrc
-"- Description: This is the configuration file for vim
+"- Description: This is a personal configuration file for Vim.
 "
-"  By copying this file to your `$HOME`, vim will then be configured.
-"  Toolbox 'tools.libs.scripts' 包含更多的沉淀。使用前需设置正确的路径。
+"  Sourcing this file configures Vim. The toolbox folder, indicated by
+"  global variable g:my_toolbox 包含更多的沉淀。使用前需设置正确的路径。
 "
 "- History:
 "  2018-03-05 11:56:09 Created, 2026 updated.
@@ -17,8 +17,8 @@
     let g:mapleader = ' '     " Using space/comma is better than default \
     " Instead of using $MYVIMRC, add 'g:this_vimrc' to avoid path confused.
     let g:this_vimrc = get(g:, 'this_vimrc', resolve(expand('<sfile>:p')))
-    " Toolbox folder offers more practice-based resources.
-    let g:my_toolbox = simplify(fnamemodify(g:this_vimrc, ':h').'/../tools.libs.scripts/')
+    " This is my toolbox folder. By default, it is where this vimrc lives.
+    let g:my_toolbox = fnamemodify(g:this_vimrc, ':h')
 
     filetype plugin indent on       " Enable filetype detection.
     syntax enable                   " Enable syntax highlighting.
@@ -432,7 +432,7 @@
     nnoremap <leader>df <Cmd>if &diff<Bar>diffoff<Bar>else<Bar>diffthis<Bar>endif<CR>
     nnoremap <leader>cd <Cmd>cd %:p:h<CR><Cmd>pwd<CR>
     nnoremap <leader>cM :%s/\r$//g<CR>:noh<CR>     " 清除行尾 ^M 符号
-    nnoremap <leader>vs :exec 'vsplit' g:my_toolbox.'/snippets.md'<CR>     " 选中沉淀，Run 或 <space><enter>
+    nnoremap <leader>vw :exec 'vsplit' g:my_toolbox.'/works.md'<CR>     " 选中沉淀，Run 或 <space><enter>
     " Typing <space><enter> to execute the selection as &shell script
     vnoremap <space><enter> "vy:bo new<CR>:setl bt=nofile bh=wipe nobl nowrap nospell nolist nu<CR>"vP:exec '%!'.&shell<CR>
     " Run vimscript line ranges.
