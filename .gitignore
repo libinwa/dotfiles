@@ -9,3 +9,7 @@
 .vim/*
 out/*
 build/*
+tools/**/log/**
+tools/**/cache/**
+target/
+/dist/
